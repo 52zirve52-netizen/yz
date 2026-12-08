@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Makine Nasıl Öğrenir?</title>
+  <meta name="description" content="Öğretmenler için hazırlanmış etkileşimli makine öğrenmesi ders sayfası: kural temelli programlama farkı, 4 temel problem türü, mini test ve Teachable Machine ile canlı parmak sayma modeli.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="Makine Nasıl Öğrenir? — Öğretmenler İçin Ders Sayfası">
+  <meta property="og:description" content="Geleneksel programlama ile makine öğrenmesi farkını keşfedin, mini testi çözün ve Teachable Machine modeliyle canlı parmak sayma deneyimi yaşayın.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #1e293b;
+      --text-strong: #0f172a;
+      --text-muted: #475569;
+      --border: #dbe3ef;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --rule-accent: #b45309;
+      --rule-bg: #fffbeb;
+      --rule-border: #fde68a;
+      --ml-accent: #0f766e;
+      --ml-bg: #f0fdfa;
+      --ml-border: #99f6e4;
+      --ok-text: #166534;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --err-text: #991b1b;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Üst Başlık */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+      color: #ffffff;
+      padding: 48px 0 44px;
+      margin-bottom: 32px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 70ch;
+      font-size: clamp(1.02rem, 2vw, 1.14rem);
+      color: #e2e8f0;
+    }
+
+    /* Genel Bölüm Stilleri */
+    main {
+      padding-bottom: 48px;
+    }
+
+    section {
+      margin-bottom: 40px;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+      color: var(--text-strong);
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.95rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Kural mı, Örnek mi? */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .compare-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 4px solid var(--border);
+    }
+
+    .compare-card.is-rule {
+      border-top-color: var(--rule-accent);
+    }
+
+    .compare-card.is-ml {
+      border-top-color: var(--ml-accent);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-header h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--text-strong);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .is-rule .badge {
+      background: var(--rule-bg);
+      color: var(--rule-accent);
+      border: 1px solid var(--rule-border);
+    }
+
+    .is-ml .badge {
+      background: var(--ml-bg);
+      color: var(--ml-accent);
+      border: 1px solid var(--ml-border);
+    }
+
+    .flow-pill {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+    }
+
+    .flow-pill span.arrow {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .compare-card p {
+      margin: 0;
+      color: var(--text);
+    }
+
+    .example-box {
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 0.96rem;
+      margin-top: auto;
+    }
+
+    .is-rule .example-box {
+      background: var(--rule-bg);
+      border: 1px solid var(--rule-border);
+    }
+
+    .is-ml .example-box {
+      background: var(--ml-bg);
+      border: 1px solid var(--ml-border);
+    }
+
+    .example-box strong {
+      color: var(--text-strong);
+    }
+
+    .example-box ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    .example-box li + li {
+      margin-top: 6px;
+    }
+
+    /* Dört Soru, Dört Problem Türü */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .problem-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .problem-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+    }
+
+    .problem-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .problem-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-classify { background: #eff6ff; color: #1d4ed8; }
+    .icon-regress  { background: #f0fdfa; color: #0f766e; }
+    .icon-cluster  { background: #f5f3ff; color: #6d28d9; }
+    .icon-reduce   { background: #fff7ed; color: #c2410c; }
+
+    .problem-card h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      color: var(--text-strong);
+    }
+
+    .question-tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .problem-def {
+      margin: 0;
+      color: var(--text);
+    }
+
+    .daily-example {
+      margin: auto 0 0;
+      padding: 11px 14px;
+      background: var(--surface-soft);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .daily-example strong {
+      color: var(--text-strong);
+    }
+
+    /* Mini Test */
+    .quiz-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .quiz-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+    }
+
+    .quiz-score {
+      font-weight: 700;
+      color: var(--text-strong);
+      font-size: 0.96rem;
+    }
+
+    .reset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-strong);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .reset-btn:hover {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+
+    .reset-btn:focus-visible,
+    .option-btn:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .quiz-question {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .quiz-question h3 {
+      margin: 0;
+      font-size: 1.06rem;
+      color: var(--text-strong);
+      line-height: 1.5;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .option-btn:hover {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+    }
+
+    .option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: var(--text-strong);
+      font-size: 0.84rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-btn.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+      font-weight: 600;
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .feedback {
+      display: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .feedback.visible {
+      display: block;
+    }
+
+    .feedback.is-correct {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback.is-wrong {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+    }
+
+    /* Modelim Bölümü */
+    .model-card {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .model-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .model-intro {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .model-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .model-btn {
+      appearance: none;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .model-btn:hover:not(:disabled) {
+      background: #1e40af;
+      border-color: #1e40af;
+    }
+
+    .model-btn.is-stop {
+      background: var(--surface-soft);
+      color: var(--text-strong);
+      border-color: var(--border);
+    }
+
+    .model-btn.is-stop:hover:not(:disabled) {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+
+    .model-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .model-btn:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .model-status {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .model-status.is-ready {
+      background: var(--ml-bg);
+      border-color: var(--ml-border);
+      color: var(--ml-accent);
+    }
+
+    .model-status.is-error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .model-alert {
+      display: none;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .model-alert.visible {
+      display: block;
+    }
+
+    .model-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .webcam-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .webcam-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .webcam-stage canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .webcam-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      text-align: center;
+      color: #cbd5e1;
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+    }
+
+    .webcam-empty[hidden] {
+      display: none;
+    }
+
+    .webcam-empty p {
+      margin: 0;
+      font-size: 0.94rem;
+      max-width: 24ch;
+    }
+
+    .model-results {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .prediction-hero {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .prediction-hero.is-empty-class {
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+
+    .prediction-main {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--text-strong);
+      font-weight: 700;
+      font-size: 1.1rem;
+      line-height: 1.3;
+    }
+
+    .prediction-digit {
+      font-size: clamp(2.4rem, 6vw, 3.3rem);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prediction-prompt {
+      font-size: clamp(1.08rem, 2.6vw, 1.28rem);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .prediction-confidence {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .prediction-hero.is-empty-class .prediction-confidence {
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .prob-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prob-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .prob-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .prob-label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .prob-value {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prob-track {
+      width: 100%;
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .prob-fill {
+      height: 100%;
+      width: 0%;
+      background: #94a3b8;
+      border-radius: 999px;
+      transition: width 120ms ease-out, background-color 150ms ease;
+    }
+
+    .prob-item.is-top .prob-label,
+    .prob-item.is-top .prob-value {
+      color: var(--primary);
+    }
+
+    .prob-item.is-top .prob-fill {
+      background: var(--primary);
+    }
+
+    .prob-item.is-top-empty .prob-label,
+    .prob-item.is-top-empty .prob-value {
+      color: var(--ml-accent);
+    }
+
+    .prob-item.is-top-empty .prob-fill {
+      background: var(--ml-accent);
+    }
+
+    /* Altbilgi */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 22px 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    .noscript-note {
+      margin: 0 0 24px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--rule-bg);
+      border: 1px solid var(--rule-border);
+      color: var(--rule-accent);
+      font-weight: 600;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .problem-card,
+      .reset-btn,
+      .option-btn,
+      .model-btn,
+      .prediction-hero,
+      .prob-fill {
+        transition: none;
+      }
+
+      .problem-card:hover {
+        transform: none;
+      }
+    }
+
+    /* Mobil Uyumluluk */
+    @media (max-width: 760px) {
+      .hero {
+        padding: 36px 0 32px;
+        margin-bottom: 24px;
+      }
+
+      .compare-grid,
+      .problem-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .option-btn {
+        padding: 13px 14px;
+      }
+
+      .model-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .model-actions {
+        width: 100%;
+      }
+
+      .model-btn {
+        width: 100%;
+      }
+
+      .webcam-box {
+        max-width: 360px;
+        margin: 0 auto;
+      }
+
+      .prediction-hero {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <span class="hero-eyebrow">Öğretmenler İçin Ders Sayfası</span>
+      <h1>Makine Nasıl Öğrenir?</h1>
+      <p>
+        Bilgisayarlar her zaman adım adım yazılmış sabit kurallarla çalışmaz; bazen çok sayıda örneği inceleyerek kendi örüntülerini keşfeder.
+        Makine öğrenmesi, sistemlerin bu örneklerden yola çıkarak yeni durumlarda tahmin veya karar üretebilmesini sağlayan yaklaşımdır.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <noscript>
+      <p class="noscript-note">
+        Bu sayfadaki Mini Test ve Teachable Machine kamera modeli etkileşimi için tarayıcınızda JavaScript etkin olmalıdır.
+      </p>
+    </noscript>
+
+    <!-- Bölüm 1: Kural mı, örnek mi? -->
+    <section aria-labelledby="kural-ornek-baslik">
+      <h2 id="kural-ornek-baslik" class="section-title">
+        <span class="section-number" aria-hidden="true">1</span>
+        Kural mı, örnek mi?
+      </h2>
+
+      <div class="compare-grid">
+        <article class="card compare-card is-rule">
+          <div class="card-header">
+            <h3>Geleneksel Programlama</h3>
+            <span class="badge">Kural Temelli</span>
+          </div>
+          <div class="flow-pill" aria-label="Akış: Veri ve kurallar sonuca gider">
+            <span>Veri + Kurallar</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span>Sonuç</span>
+          </div>
+          <p>
+            İnsan, bilgisayarın hangi durumda ne yapacağını açık ve kesin kurallarla önceden tanımlar.
+          </p>
+          <div class="example-box">
+            <strong>Atık Ayrıştırma Örneği</strong>
+            <ul>
+              <li><strong>Kural:</strong> “Parlaksa metaldir.”</li>
+              <li><strong>Kuralı bozan örnek:</strong> Parlak plastik ambalaj da ışığı yansıttığı için sistem tarafından yanlışlıkla metal sanılır; her istisna için yeni bir kural eklemek gerekir.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card compare-card is-ml">
+          <div class="card-header">
+            <h3>Makine Öğrenmesi</h3>
+            <span class="badge">Örnek Temelli</span>
+          </div>
+          <div class="flow-pill" aria-label="Akış: Veri ve örnek sonuçlar modeli oluşturur">
+            <span>Veri + Örnekler</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span>Model</span>
+          </div>
+          <p>
+            Kuralları tek tek yazmak yerine sisteme çok sayıda etiketli örnek gösterilir; bilgisayar ayırt edici özellikleri örneklerden öğrenir.
+          </p>
+          <div class="example-box">
+            <strong>Atık Ayrıştırma Örneği</strong>
+            <ul>
+              <li><strong>Örnekler:</strong> Çok sayıda metal kutu ve parlak plastik ambalaj örneği sisteme verilir.</li>
+              <li><strong>Öğrenme:</strong> Model yalnızca parlaklığa değil; biçim, doku ve kenar ayrıntılarına birlikte bakarak parlak plastik ambalajı metalden ayırt eder.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bölüm 2: Dört soru, dört problem türü -->
+    <section aria-labelledby="problem-turleri-baslik">
+      <h2 id="problem-turleri-baslik" class="section-title">
+        <span class="section-number" aria-hidden="true">2</span>
+        Dört soru, dört problem türü
+      </h2>
+
+      <div class="problem-grid">
+        <article class="card problem-card">
+          <div class="problem-top">
+            <div class="problem-title">
+              <span class="icon-box icon-classify" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+              </span>
+              <h3>Sınıflandırma</h3>
+            </div>
+            <span class="question-tag">Hangisi?</span>
+          </div>
+          <p class="problem-def">
+            Veriyi önceden belirlenmiş kategorilerden uygun olanına yerleştirir.
+          </p>
+          <p class="daily-example">
+            <strong>Günlük hayat örneği:</strong> E-posta kutusunun gelen iletileri “normal” veya “istenmeyen” olarak ayırması.
+          </p>
+        </article>
+
+        <article class="card problem-card">
+          <div class="problem-top">
+            <div class="problem-title">
+              <span class="icon-box icon-regress" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+              </span>
+              <h3>Regresyon</h3>
+            </div>
+            <span class="question-tag">Kaç?</span>
+          </div>
+          <p class="problem-def">
+            Mevcut verilere bakarak sayısal bir değeri tahmin eder.
+          </p>
+          <p class="daily-example">
+            <strong>Günlük hayat örneği:</strong> Geçmiş hava verilerine göre yarınki sıcaklığın kaç derece olacağının tahmin edilmesi.
+          </p>
+        </article>
+
+        <article class="card problem-card">
+          <div class="problem-top">
+            <div class="problem-title">
+              <span class="icon-box icon-cluster" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="8" r="3"></circle>
+                  <circle cx="17" cy="9" r="3"></circle>
+                  <circle cx="12" cy="17" r="3"></circle>
+                </svg>
+              </span>
+              <h3>Kümeleme</h3>
+            </div>
+            <span class="question-tag">Kimler benzer?</span>
+          </div>
+          <p class="problem-def">
+            Önceden etiket olmadan benzer özellikler taşıyan verileri kendi içinde gruplar.
+          </p>
+          <p class="daily-example">
+            <strong>Günlük hayat örneği:</strong> Bir müzik uygulamasının benzer ritim ve tarzdaki şarkıları otomatik listelerde toplaması.
+          </p>
+        </article>
+
+        <article class="card problem-card">
+          <div class="problem-top">
+            <div class="problem-title">
+              <span class="icon-box icon-reduce" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="4 14 10 14 10 20"></polyline>
+                  <polyline points="20 10 14 10 14 4"></polyline>
+                  <line x1="14" y1="10" x2="21" y2="3"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+              </span>
+              <h3>Boyut azaltma</h3>
+            </div>
+            <span class="question-tag">Nasıl sadeleşir?</span>
+          </div>
+          <p class="problem-def">
+            Çok sayıda özelliği, temel bilgiyi koruyarak daha az ve anlaşılır değişkene indirger.
+          </p>
+          <p class="daily-example">
+            <strong>Günlük hayat örneği:</strong> Hava istasyonundaki onlarca sensör ölçümünün birkaç temel iklim göstergesiyle özetlenmesi.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bölüm 3: 3 Soruluk Mini Test -->
+    <section aria-labelledby="mini-test-baslik">
+      <h2 id="mini-test-baslik" class="section-title">
+        <span class="section-number" aria-hidden="true">3</span>
+        Mini Test
+      </h2>
+
+      <div class="quiz-shell" id="quiz">
+        <div class="quiz-bar">
+          <span class="quiz-score" id="quiz-score" aria-live="polite">Doğru yanıt: 0 / 3</span>
+          <button type="button" class="reset-btn" id="reset-quiz">Testi Sıfırla</button>
+        </div>
+
+        <article class="card quiz-question" data-question="1" data-correct="b">
+          <h3>1. Atık ayrıştırmada “Parlaksa metaldir.” kuralının parlak plastik ambalajda yanılması neyi gösterir?</h3>
+          <div class="options-list" role="group" aria-label="1. soru seçenekleri">
+            <button type="button" class="option-btn" data-option="a" aria-pressed="false">
+              <span class="option-letter" aria-hidden="true">A</span>
+              <span>Bilgisayarların yalnızca metal nesneleri tanıyabildiğini</span>
+            </button>
+            <button type="button" class="option-btn" data-option="b" aria-pressed="false">
+              <span class="option-letter" aria-hidden="true">B</span>
+              <span>Sabit kuralların gerçek hayattaki istisnalar karşısında yetersiz kalabildiğini</span>
+            </button>
+            <button type="button" class="option-btn" data-option="c" aria-pressed="false">
+              <span class="option-letter" aria-hidden="true">C</span>
+              <span>Makine öğrenmesinin örneğe ihtiyaç duymadan çalıştığını</span>
+            </button>
+          </div>
+          <div class="feedback" role="status" aria-live="polite"></div>
+        </article>
+
+        <article class="card quiz-question" data-question="2" data-correct="b">
+          <h3>2. Bir kantinin geçmiş satış verilerine bakarak yarın kaç adet simit satılacağını tahmin etmesi hangi problem türüdür?</h3>
+          <div class="options-list" role="group" aria-label="2. soru seçenekleri">
+            <button type="button" class="option-btn" data-option="a" aria-pressed="false">
+              <span class="option-letter" aria-hidden="true">A</span>
+              <span>Sınıflandırma (Hangisi?)</span>
+            </button>
+            <button type="button" class="option-btn" data-option="b" aria-pressed="false">
+              <span class="option-letter" aria-hidden="true">B</span>
+              <span>Regresyon (Kaç?)</span>
+            </button>
+            <button type="button" class="option-btn" data-option="c" aria-pressed="false">
+              <span class="option-letter" aria-hidden="true">C</span>
+              <span>Kümeleme (Kimler benzer?)</span>
+            </button>
+          </div>
+          <div class="feedback" role="status" aria-live="polite"></div>
+        </article>
+
+        <article class="card quiz-question" data-question="3" data-correct="a">
+          <h3>3. Önceden etiketlenmemiş kitap özetlerini konularındaki benzerliklere göre otomatik olarak gruplamak hangi problem türüne girer?</h3>
+          <div class="options-list" role="group" aria-label="3. soru seçenekleri">
+            <button type="button" class="option-btn" data-option="a" aria-pressed="false">
+              <span class="option-letter" aria-hidden="true">A</span>
+              <span>Kümeleme (Kimler benzer?)</span>
+            </button>
+            <button type="button" class="option-btn" data-option="b" aria-pressed="false">
+              <span class="option-letter" aria-hidden="true">B</span>
+              <span>Boyut azaltma (Nasıl sadeleşir?)</span>
+            </button>
+            <button type="button" class="option-btn" data-option="c" aria-pressed="false">
+              <span class="option-letter" aria-hidden="true">C</span>
+              <span>Regresyon (Kaç?)</span>
+            </button>
+          </div>
+          <div class="feedback" role="status" aria-live="polite"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bölüm 4: Modelim -->
+    <section aria-labelledby="modelim-baslik">
+      <h2 id="modelim-baslik" class="section-title">
+        <span class="section-number" aria-hidden="true">4</span>
+        Modelim
+      </h2>
+
+      <div class="card model-card" id="modelim-app">
+        <div class="model-header">
+          <p class="model-intro">
+            Kameraya elinizi gösterin; Teachable Machine görüntü modeli açık parmak sayısını (0–5) anlık olarak tahmin etsin.
+          </p>
+          <div class="model-actions">
+            <button type="button" class="model-btn" id="model-start-btn">
+              Modeli yükle ve kamerayı aç
+            </button>
+            <span class="model-status" id="model-status" role="status" aria-live="polite">Hazır</span>
+          </div>
+        </div>
+
+        <div class="model-alert" id="model-alert" role="alert" aria-live="assertive"></div>
+
+        <div class="model-grid">
+          <div class="webcam-box">
+            <div class="webcam-stage" id="webcam-container" aria-label="Web kamerası görüntüsü"></div>
+            <div class="webcam-empty" id="webcam-empty">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14"></path>
+                <rect x="3" y="6" width="12" height="12" rx="2"></rect>
+              </svg>
+              <p>Başlamak için <strong>Modeli yükle ve kamerayı aç</strong> düğmesine basın.</p>
+            </div>
+          </div>
+
+          <div class="model-results">
+            <div class="prediction-hero is-empty-class" id="prediction-hero" aria-live="polite">
+              <div class="prediction-main" id="prediction-main">
+                <span class="prediction-prompt">Kameraya elinizi gösterin</span>
+              </div>
+              <span class="prediction-confidence" id="prediction-confidence">%0</span>
+            </div>
+
+            <ul class="prob-list" id="prediction-bars" aria-label="Tüm sınıfların tahmin yüzdeleri"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Bu sayfa yapay zekâ desteğiyle hazırlandı ve öğretmen tarafından kontrol edildi.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const explanations = {
+        "1": {
+          correct: "Doğru! Sabit kurallar beklenmedik istisnalarda yanılabilir; makine öğrenmesi ise çok sayıda örnekten örüntü öğrenir.",
+          wrong: "Yanlış. Parlak plastik ambalaj, “Parlaksa metaldir.” kuralını bozan bir istisnadır; tekrar deneyebilirsiniz."
+        },
+        "2": {
+          correct: "Doğru! Satılacak simit sayısı sayısal bir tahmin olduğu için regresyon (“Kaç?”) problemidir.",
+          wrong: "Yanlış. Bu soruda sayısal bir miktar tahmin edilmektedir; “Kaç?” sorusunu yanıtlayan türü seçebilirsiniz."
+        },
+        "3": {
+          correct: "Doğru! Etiket olmadan benzer verileri gruplamak kümeleme (“Kimler benzer?”) problemidir.",
+          wrong: "Yanlış. Etiketsiz verileri benzerliklerine göre gruplamayı amaçlayan problem türünü düşünebilirsiniz."
+        }
+      };
+
+      const questions = document.querySelectorAll(".quiz-question");
+      const scoreEl = document.getElementById("quiz-score");
+      const resetBtn = document.getElementById("reset-quiz");
+      const state = {};
+
+      function updateScore() {
+        const correctCount = Object.values(state).filter(Boolean).length;
+        scoreEl.textContent = "Doğru yanıt: " + correctCount + " / " + questions.length;
+      }
+
+      questions.forEach(function (questionEl) {
+        const qId = questionEl.getAttribute("data-question");
+        const correctOption = questionEl.getAttribute("data-correct");
+        const buttons = questionEl.querySelectorAll(".option-btn");
+        const feedbackEl = questionEl.querySelector(".feedback");
+
+        buttons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const chosen = btn.getAttribute("data-option");
+            const isCorrect = chosen === correctOption;
+
+            buttons.forEach(function (otherBtn) {
+              otherBtn.classList.remove("is-correct", "is-wrong");
+              otherBtn.setAttribute("aria-pressed", "false");
+            });
+
+            btn.setAttribute("aria-pressed", "true");
+            btn.classList.add(isCorrect ? "is-correct" : "is-wrong");
+
+            feedbackEl.textContent = isCorrect
+              ? explanations[qId].correct
+              : explanations[qId].wrong;
+            feedbackEl.className = "feedback visible " + (isCorrect ? "is-correct" : "is-wrong");
+
+            state[qId] = isCorrect;
+            updateScore();
+          });
+        });
+      });
+
+      resetBtn.addEventListener("click", function () {
+        questions.forEach(function (questionEl) {
+          const qId = questionEl.getAttribute("data-question");
+          delete state[qId];
+
+          questionEl.querySelectorAll(".option-btn").forEach(function (btn) {
+            btn.classList.remove("is-correct", "is-wrong");
+            btn.setAttribute("aria-pressed", "false");
+          });
+
+          const feedbackEl = questionEl.querySelector(".feedback");
+          feedbackEl.textContent = "";
+          feedbackEl.className = "feedback";
+        });
+
+        updateScore();
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+  <script>
+    (function () {
+      const MODEL_DIR = "./model/";
+      const POSE_LIB_URL = "https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8.6/dist/teachablemachine-pose.min.js";
+      const DEFAULT_LABELS = ["0", "1", "2", "3", "4", "5"];
+
+      const startBtn = document.getElementById("model-start-btn");
+      const statusEl = document.getElementById("model-status");
+      const alertEl = document.getElementById("model-alert");
+      const webcamContainer = document.getElementById("webcam-container");
+      const webcamEmpty = document.getElementById("webcam-empty");
+      const heroEl = document.getElementById("prediction-hero");
+      const mainEl = document.getElementById("prediction-main");
+      const confEl = document.getElementById("prediction-confidence");
+      const barsEl = document.getElementById("prediction-bars");
+
+      let model = null;
+      let modelType = "image";
+      let modelLabels = DEFAULT_LABELS;
+      let webcam = null;
+      let displayCanvas = null;
+      let displayCtx = null;
+      let rafId = null;
+      let isRunning = false;
+      let isLoading = false;
+      let cpuFallbackTried = false;
+      let barRows = new Map();
+
+      function normalizeLabel(label) {
+        return String(label || "")
+          .trim()
+          .toLocaleLowerCase("tr-TR");
+      }
+
+      function isEmptyClass(label) {
+        const norm = normalizeLabel(label);
+        return norm === "boş" || norm === "bos";
+      }
+
+      function setStatus(text, tone) {
+        statusEl.textContent = text;
+        statusEl.className = "model-status" + (tone ? " " + tone : "");
+      }
+
+      function showAlert(message) {
+        alertEl.textContent = message;
+        alertEl.classList.add("visible");
+      }
+
+      function clearAlert() {
+        alertEl.textContent = "";
+        alertEl.classList.remove("visible");
+      }
+
+      function buildBars(labels) {
+        barsEl.innerHTML = "";
+        barRows = new Map();
+
+        labels.forEach(function (label) {
+          const item = document.createElement("li");
+          item.className = "prob-item";
+
+          const row = document.createElement("div");
+          row.className = "prob-row";
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "prob-label";
+          labelSpan.textContent = label;
+
+          const valueSpan = document.createElement("span");
+          valueSpan.className = "prob-value";
+          valueSpan.textContent = "%0";
+
+          const track = document.createElement("div");
+          track.className = "prob-track";
+          track.setAttribute("role", "progressbar");
+          track.setAttribute("aria-label", label + " sınıfı olasılığı");
+          track.setAttribute("aria-valuemin", "0");
+          track.setAttribute("aria-valuemax", "100");
+          track.setAttribute("aria-valuenow", "0");
+
+          const fill = document.createElement("div");
+          fill.className = "prob-fill";
+
+          row.appendChild(labelSpan);
+          row.appendChild(valueSpan);
+          track.appendChild(fill);
+          item.appendChild(row);
+          item.appendChild(track);
+          barsEl.appendChild(item);
+
+          barRows.set(label, {
+            item: item,
+            valueSpan: valueSpan,
+            track: track,
+            fill: fill
+          });
+        });
+      }
+
+      function renderIdleResult() {
+        heroEl.classList.add("is-empty-class");
+        mainEl.innerHTML = "";
+        const promptSpan = document.createElement("span");
+        promptSpan.className = "prediction-prompt";
+        promptSpan.textContent = "Kameraya elinizi gösterin";
+        mainEl.appendChild(promptSpan);
+        confEl.textContent = "%0";
+      }
+
+      function renderPredictions(predictions) {
+        if (!predictions || predictions.length === 0) {
+          return;
+        }
+
+        const missingLabel = predictions.some(function (p) {
+          return !barRows.has(p.className);
+        });
+        if (missingLabel) {
+          buildBars(
+            predictions.map(function (p) {
+              return p.className;
+            })
+          );
+        }
+
+        let top = predictions[0];
+        for (let i = 1; i < predictions.length; i += 1) {
+          if (predictions[i].probability > top.probability) {
+            top = predictions[i];
+          }
+        }
+
+        const topPercent = Math.round(top.probability * 100);
+        const topIsEmpty = isEmptyClass(top.className);
+
+        mainEl.innerHTML = "";
+        if (topIsEmpty) {
+          heroEl.classList.add("is-empty-class");
+          const promptSpan = document.createElement("span");
+          promptSpan.className = "prediction-prompt";
+          promptSpan.textContent = "Kameraya elinizi gösterin";
+          mainEl.appendChild(promptSpan);
+        } else {
+          heroEl.classList.remove("is-empty-class");
+          const prefixSpan = document.createElement("span");
+          prefixSpan.textContent = "Gösterilen sayı:";
+          const digitSpan = document.createElement("span");
+          digitSpan.className = "prediction-digit";
+          digitSpan.textContent = top.className;
+          mainEl.appendChild(prefixSpan);
+          mainEl.appendChild(digitSpan);
+        }
+        confEl.textContent = "%" + topPercent;
+
+        predictions.forEach(function (pred) {
+          const entry = barRows.get(pred.className);
+          if (!entry) {
+            return;
+          }
+          const pct = Math.round(pred.probability * 100);
+          entry.valueSpan.textContent = "%" + pct;
+          entry.fill.style.width = pct + "%";
+          entry.track.setAttribute("aria-valuenow", String(pct));
+
+          entry.item.classList.remove("is-top", "is-top-empty");
+          if (pred.className === top.className) {
+            entry.item.classList.add(topIsEmpty ? "is-top-empty" : "is-top");
+          }
+        });
+      }
+
+      function describeCameraError(err) {
+        const name = err && err.name ? err.name : "";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          return "Kamera izni verilmedi. Tarayıcı adres çubuğundaki kamera simgesinden izin verip tekrar deneyin.";
+        }
+        if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+          return "Bu cihazda kullanılabilir bir kamera bulunamadı. Kameranızın bağlı olduğundan emin olun.";
+        }
+        if (name === "NotReadableError" || name === "TrackStartError") {
+          return "Kamera şu anda başka bir uygulama tarafından kullanılıyor olabilir. Diğer uygulamaları kapatıp tekrar deneyin.";
+        }
+        if (name === "OverconstrainedError") {
+          return "Kamera istenen görüntü ayarlarını desteklemiyor. Farklı bir tarayıcı veya kamera ile deneyin.";
+        }
+        if (name === "SecurityError") {
+          return "Tarayıcı güvenlik kuralları gereği kamera yalnızca HTTPS veya localhost üzerinden açılabilir.";
+        }
+        return "Kamera açılamadı. Tarayıcı izinlerini ve cihazınızın kamerasını kontrol edip tekrar deneyin.";
+      }
+
+      function stopCamera() {
+        isRunning = false;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (webcam) {
+          try {
+            webcam.stop();
+          } catch (_) {
+            // Kamera akışı zaten kapalıysa yoksay
+          }
+          webcam = null;
+        }
+        displayCanvas = null;
+        displayCtx = null;
+        webcamContainer.innerHTML = "";
+        webcamEmpty.hidden = false;
+        buildBars(modelLabels);
+        renderIdleResult();
+        startBtn.textContent = "Modeli yükle ve kamerayı aç";
+        startBtn.classList.remove("is-stop");
+        setStatus("Durduruldu", "");
+      }
+
+      async function loop() {
+        if (!isRunning || !webcam || !model) {
+          return;
+        }
+
+        if (
+          webcam.webcam &&
+          (webcam.webcam.readyState < 2 || webcam.webcam.videoWidth === 0)
+        ) {
+          rafId = requestAnimationFrame(loop);
+          return;
+        }
+
+        try {
+          webcam.update();
+          let predictions;
+
+          if (modelType === "pose") {
+            const poseResult = await model.estimatePose(webcam.canvas, false);
+            predictions = await model.predict(poseResult.posenetOutput);
+
+            if (displayCtx && webcam.canvas) {
+              try {
+                displayCtx.drawImage(webcam.canvas, 0, 0);
+                if (poseResult && poseResult.pose && poseResult.pose.keypoints) {
+                  const minPartConfidence = 0.5;
+                  window.tmPose.drawKeypoints(
+                    poseResult.pose.keypoints,
+                    minPartConfidence,
+                    displayCtx
+                  );
+                  window.tmPose.drawSkeleton(
+                    poseResult.pose.keypoints,
+                    minPartConfidence,
+                    displayCtx
+                  );
+                }
+              } catch (_) {
+                // İskelet çizimi hatası tahmini durdurmasın
+              }
+            }
+          } else {
+            predictions = await model.predict(webcam.canvas);
+          }
+
+          if (isRunning) {
+            renderPredictions(predictions);
+          }
+        } catch (err) {
+          console.error("Modelim tahmin hatası:", err);
+
+          if (
+            !cpuFallbackTried &&
+            window.tf &&
+            typeof window.tf.getBackend === "function" &&
+            window.tf.getBackend() !== "cpu"
+          ) {
+            cpuFallbackTried = true;
+            setStatus("Uyumlu moda geçiliyor...", "");
+            try {
+              await window.tf.setBackend("cpu");
+              await window.tf.ready();
+              const reloaded = await loadModel();
+              model = reloaded.model;
+              modelType = reloaded.type;
+              modelLabels = reloaded.labels;
+              if (isRunning) {
+                setStatus("Canlı tahmin açık", "is-ready");
+                rafId = requestAnimationFrame(loop);
+              }
+              return;
+            } catch (fallbackErr) {
+              console.error("CPU yedek modu hatası:", fallbackErr);
+              err = fallbackErr;
+            }
+          }
+
+          stopCamera();
+          setStatus("Hata", "is-error");
+          const detail = err && err.message ? " (" + err.message + ")" : "";
+          showAlert(
+            "Tahmin yapılırken bir sorun oluştu. Model dosyalarının geçerli bir Teachable Machine modeli ile uyumlu olduğunu kontrol edin." +
+              detail
+          );
+          return;
+        }
+
+        if (isRunning) {
+          rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      function loadExternalScript(url) {
+        return new Promise(function (resolve, reject) {
+          const script = document.createElement("script");
+          script.src = url;
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = function () {
+            reject(new Error("Harici kütüphane yüklenemedi: " + url));
+          };
+          document.head.appendChild(script);
+        });
+      }
+
+      async function loadModel() {
+        const metadataUrl = MODEL_DIR + "metadata.json";
+        const modelUrl = MODEL_DIR + "model.json";
+
+        let metadataResp;
+        try {
+          metadataResp = await fetch(metadataUrl, { cache: "no-cache" });
+        } catch (_) {
+          throw new Error(
+            "Model dosyalarına (./model/) erişilemedi. Sayfayı bir yerel sunucu (ör. Live Server veya python -m http.server) üzerinden açtığınızdan emin olun."
+          );
+        }
+
+        if (!metadataResp.ok) {
+          throw new Error(
+            "Model dosyası (./model/metadata.json) bulunamadı. model.json, metadata.json ve weights.bin dosyalarının model/ klasöründe olduğundan emin olun."
+          );
+        }
+
+        let metadata;
+        try {
+          metadata = await metadataResp.json();
+        } catch (_) {
+          throw new Error("./model/metadata.json dosyası okunamadı. Teachable Machine dışa aktarım dosyalarını tekrar kontrol edin.");
+        }
+
+        const pkg = metadata.packageName || "@teachablemachine/image";
+        const metadataLabels =
+          Array.isArray(metadata.labels) && metadata.labels.length > 0
+            ? metadata.labels
+            : DEFAULT_LABELS;
+
+        if (pkg === "@teachablemachine/pose") {
+          if (typeof window.tmPose === "undefined") {
+            try {
+              await loadExternalScript(POSE_LIB_URL);
+            } catch (_) {
+              throw new Error(
+                "Teachable Machine Poz kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin."
+              );
+            }
+          }
+          if (typeof window.tmPose === "undefined") {
+            throw new Error(
+              "Teachable Machine Poz kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin."
+            );
+          }
+          try {
+            const loaded = await window.tmPose.load(modelUrl, metadataUrl);
+            return { model: loaded, type: "pose", labels: metadataLabels };
+          } catch (_) {
+            throw new Error(
+              "Poz modeli yüklenemedi. ./model/ klasöründe model.json, metadata.json ve weights.bin dosyalarının eksiksiz ve geçerli olduğundan emin olun."
+            );
+          }
+        }
+
+        if (pkg === "@teachablemachine/image") {
+          if (typeof window.tmImage === "undefined") {
+            throw new Error(
+              "Teachable Machine Görüntü kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin."
+            );
+          }
+          try {
+            const loaded = await window.tmImage.load(modelUrl, metadataUrl);
+            const labels =
+              typeof loaded.getClassLabels === "function" && loaded.getClassLabels().length > 0
+                ? loaded.getClassLabels()
+                : metadataLabels;
+            return { model: loaded, type: "image", labels: labels };
+          } catch (_) {
+            throw new Error(
+              "Görüntü modeli yüklenemedi. ./model/ klasöründe model.json, metadata.json ve weights.bin dosyalarının eksiksiz ve geçerli olduğundan emin olun."
+            );
+          }
+        }
+
+        throw new Error(
+          "./model/ klasöründeki model türü (" +
+            pkg +
+            ") desteklenmiyor. Lütfen Teachable Machine Görüntü (Image) veya Poz (Pose) modeli kullanın."
+        );
+      }
+
+      async function startModelAndCamera() {
+        if (isLoading) {
+          return;
+        }
+        if (isRunning) {
+          stopCamera();
+          return;
+        }
+
+        clearAlert();
+
+        if (window.location.protocol === "file:") {
+          setStatus("Yerel sunucu gerekli", "is-error");
+          showAlert(
+            "Tarayıcı güvenlik kuralları nedeniyle dosya doğrudan (file://) açıldığında model ve kamera yüklenemez. Klasörü bir yerel sunucu (ör. VS Code Live Server veya python -m http.server) üzerinden açın."
+          );
+          return;
+        }
+
+        if (typeof window.tf === "undefined") {
+          setStatus("Kütüphane yüklenemedi", "is-error");
+          showAlert(
+            "TensorFlow.js kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin."
+          );
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus("Kamera desteklenmiyor", "is-error");
+          showAlert(
+            "Bu tarayıcı kamera erişimini desteklemiyor veya sayfa güvenli bir bağlantı (HTTPS / localhost) üzerinden açılmadı."
+          );
+          return;
+        }
+
+        isLoading = true;
+        startBtn.disabled = true;
+        startBtn.textContent = "Yükleniyor...";
+        setStatus("Model yükleniyor...", "");
+
+        try {
+          if (typeof window.tf.ready === "function") {
+            await window.tf.ready();
+          }
+
+          if (!model) {
+            const result = await loadModel();
+            model = result.model;
+            modelType = result.type;
+            modelLabels = result.labels;
+          }
+
+          buildBars(modelLabels);
+        } catch (err) {
+          isLoading = false;
+          startBtn.disabled = false;
+          startBtn.textContent = "Modeli yükle ve kamerayı aç";
+          setStatus("Model hatası", "is-error");
+          showAlert(err && err.message ? err.message : "Model yüklenirken beklenmeyen bir hata oluştu.");
+          return;
+        }
+
+        setStatus("Kamera açılıyor...", "");
+
+        let cam = null;
+        try {
+          const WebcamCtor =
+            modelType === "pose" ? window.tmPose.Webcam : window.tmImage.Webcam;
+          cam = new WebcamCtor(320, 320, true);
+          await cam.setup();
+          if (cam.webcam) {
+            cam.webcam.setAttribute("playsinline", "");
+            cam.webcam.muted = true;
+          }
+          await cam.play();
+
+          webcam = cam;
+          webcamContainer.innerHTML = "";
+          if (modelType === "pose") {
+            displayCanvas = document.createElement("canvas");
+            displayCanvas.width = 320;
+            displayCanvas.height = 320;
+            displayCtx = displayCanvas.getContext("2d");
+            webcamContainer.appendChild(displayCanvas);
+          } else {
+            displayCanvas = null;
+            displayCtx = null;
+            webcamContainer.appendChild(webcam.canvas);
+          }
+          webcamEmpty.hidden = true;
+
+          isRunning = true;
+          isLoading = false;
+          startBtn.disabled = false;
+          startBtn.textContent = "Kamerayı durdur";
+          startBtn.classList.add("is-stop");
+          setStatus("Canlı tahmin açık", "is-ready");
+
+          rafId = requestAnimationFrame(loop);
+        } catch (err) {
+          if (cam) {
+            try {
+              cam.stop();
+            } catch (_) {
+              // Akış başlatılmadıysa yoksay
+            }
+          }
+          isLoading = false;
+          startBtn.disabled = false;
+          startBtn.textContent = "Modeli yükle ve kamerayı aç";
+          setStatus("Kamera hatası", "is-error");
+          showAlert(describeCameraError(err));
+        }
+      }
+
+      buildBars(DEFAULT_LABELS);
+      renderIdleResult();
+
+      startBtn.addEventListener("click", startModelAndCamera);
+      window.addEventListener("pagehide", stopCamera);
+    })();
+  </script>
+</body>
+</html>
